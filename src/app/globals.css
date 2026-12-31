@@ -1,0 +1,31 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --canvas: 156 32% 97%;
+  --ink: 169 40% 12%;
+  --muted: 165 10% 42%;
+  --line: 164 17% 85%;
+  --brand: 171 78% 34%;
+  --brand-strong: 174 76% 24%;
+  --glow: 167 94% 70%;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: hsl(var(--canvas)); color: hsl(var(--ink)); }
+::selection { background: hsl(var(--brand) / .2); }
+
+.hero-grid {
+  background-image: radial-gradient(hsl(164 26% 74% / .24) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.focus-ring:focus-visible { outline: 3px solid hsl(var(--glow)); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
