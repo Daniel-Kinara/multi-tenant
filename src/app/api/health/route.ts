@@ -11,7 +11,10 @@ export const runtime = "nodejs";
 type DependencyStatus = "ok" | "unavailable";
 
 async function checkDatabase(): Promise<void> {
-  await getDatabase().execute(sql`select 1`);
+  await getDatabase().transaction(async (transaction) => {
+    await transaction.execute(sql`set local role appointment_app`);
+    await transaction.execute(sql`select 1`);
+  });
 }
 
 async function checkRedis(): Promise<void> {
