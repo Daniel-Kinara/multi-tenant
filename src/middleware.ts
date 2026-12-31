@@ -21,7 +21,7 @@ function parseHost(rawHost: string | null): ParsedHost | null {
   return { hostname, port };
 }
 
-function notFound(request: NextRequest): NextResponse {
+function notFound(): NextResponse {
   return NextResponse.json(
     { error: "Not found" },
     { status: 404, headers: { "cache-control": "no-store" } },
@@ -76,7 +76,7 @@ export function middleware(request: NextRequest): NextResponse {
 
   const host = parseHost(request.headers.get("host"));
   if (!host || (isProduction && host.port !== undefined && host.port !== 443)) {
-    return securityHeaders(notFound(request), csp, requestId);
+    return securityHeaders(notFound(), csp, requestId);
   }
 
   const domain = env.APP_DOMAIN;
@@ -107,13 +107,13 @@ export function middleware(request: NextRequest): NextResponse {
   }
 
   if (!isPlatformHost && !tenantSlug) {
-    return securityHeaders(notFound(request), csp, requestId);
+    return securityHeaders(notFound(), csp, requestId);
   }
 
   const url = request.nextUrl.clone();
   const internalTenantPath = /^\/tenant(?:\/|$)/.test(url.pathname);
   if (isPlatformHost && internalTenantPath) {
-    return securityHeaders(notFound(request), csp, requestId);
+    return securityHeaders(notFound(), csp, requestId);
   }
 
   let response: NextResponse;

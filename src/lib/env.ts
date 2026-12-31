@@ -53,7 +53,15 @@ let cachedEnv: Env | undefined;
 export function getEnv(): Env {
   if (cachedEnv) return cachedEnv;
 
-  const result = envSchema.safeParse(process.env);
+  // Keep each property access static so Next can expose configured values to Edge middleware.
+  const result = envSchema.safeParse({
+    NODE_ENV: process.env.NODE_ENV,
+    APP_DOMAIN: process.env.APP_DOMAIN,
+    DATABASE_URL: process.env.DATABASE_URL,
+    UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
+    UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+    LOG_LEVEL: process.env.LOG_LEVEL,
+  });
   if (!result.success) {
     const details = result.error.issues
       .map((issue) => `${issue.path.join(".") || "environment"}: ${issue.message}`)
