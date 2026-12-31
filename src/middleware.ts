@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getRoutingEnv } from "@/lib/routing-env";
 
 const tenantSlugPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
-const reservedSubdomains = new Set(["www", "app", "dashboard", "api"]);
+const reservedSubdomains = new Set(["www", "app", "dashboard", "api", "admin", "support"]);
 
 type ParsedHost = { hostname: string; port?: number };
 
@@ -62,8 +62,8 @@ export function middleware(request: NextRequest): NextResponse {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob: https:",
     "font-src 'self' data:",
-    "connect-src 'self' https://api.stripe.com",
-    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com",
+    "connect-src 'self' https://api.stripe.com https://*.stripe.com",
+    "frame-src 'self' https://js.stripe.com https://hooks.stripe.com https://*.stripe.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -124,8 +124,12 @@ export function middleware(request: NextRequest): NextResponse {
   let response: NextResponse;
   if (tenantSlug) {
     requestHeaders.set("x-tenant-slug", tenantSlug);
-    url.pathname = `/tenant/${tenantSlug}${url.pathname === "/" ? "" : url.pathname}`;
-    response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    if (url.pathname.startsWith("/api/")) {
+      response = NextResponse.next({ request: { headers: requestHeaders } });
+    } else {
+      url.pathname = `/tenant/${tenantSlug}${url.pathname === "/" ? "" : url.pathname}`;
+      response = NextResponse.rewrite(url, { request: { headers: requestHeaders } });
+    }
   } else {
     response = NextResponse.next({ request: { headers: requestHeaders } });
   }
