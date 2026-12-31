@@ -1,7 +1,10 @@
 import type { NextConfig } from "next";
+import { hostnameSchema } from "./src/lib/routing-env";
 
-const appDomain = (process.env.APP_DOMAIN ?? "localhost").toLowerCase();
 const isProduction = process.env.NODE_ENV === "production";
+const appDomain = hostnameSchema.parse(
+  process.env.APP_DOMAIN ?? (isProduction ? undefined : "localhost"),
+);
 
 const contentSecurityPolicy = [
   "default-src 'self'",

@@ -1,17 +1,5 @@
 import { z } from "zod";
-
-const hostnameSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .refine((hostname) => {
-    if (hostname === "localhost") return true;
-    if (hostname.length > 253 || !hostname.includes(".")) return false;
-
-    return hostname.split(".").every((label) =>
-      /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label),
-    );
-  }, "must be a valid DNS hostname (use localhost for local development)");
+import { hostnameSchema } from "@/lib/routing-env";
 
 export const envSchema = z
   .object({
@@ -53,7 +41,7 @@ let cachedEnv: Env | undefined;
 export function getEnv(): Env {
   if (cachedEnv) return cachedEnv;
 
-  // Keep each property access static so Next can expose configured values to Edge middleware.
+  // Read only owned variables; unrelated host and platform settings are ignored.
   const result = envSchema.safeParse({
     NODE_ENV: process.env.NODE_ENV,
     APP_DOMAIN: process.env.APP_DOMAIN,

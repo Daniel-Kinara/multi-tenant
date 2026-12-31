@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { getEnv } from "@/lib/env";
+import { getRoutingEnv } from "@/lib/routing-env";
 
 const tenantSlugPattern = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const reservedSubdomains = new Set(["www", "app", "dashboard", "api"]);
@@ -28,7 +28,12 @@ function notFound(): NextResponse {
   );
 }
 
-function securityHeaders(response: NextResponse, contentSecurityPolicy: string, requestId: string) {
+function securityHeaders(
+  response: NextResponse,
+  contentSecurityPolicy: string,
+  requestId: string,
+  isProduction: boolean,
+) {
   response.headers.set("Content-Security-Policy", contentSecurityPolicy);
   response.headers.set("X-Frame-Options", "DENY");
   response.headers.set("X-Content-Type-Options", "nosniff");
@@ -36,7 +41,7 @@ function securityHeaders(response: NextResponse, contentSecurityPolicy: string, 
   response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(self)");
   response.headers.set("X-Request-Id", requestId);
 
-  if (process.env.NODE_ENV === "production") {
+  if (isProduction) {
     response.headers.set(
       "Strict-Transport-Security",
       "max-age=63072000; includeSubDomains; preload",
@@ -47,7 +52,7 @@ function securityHeaders(response: NextResponse, contentSecurityPolicy: string, 
 }
 
 export function middleware(request: NextRequest): NextResponse {
-  const env = getEnv();
+  const env = getRoutingEnv();
   const requestId = crypto.randomUUID();
   const nonce = crypto.randomUUID().replaceAll("-", "");
   const isProduction = env.NODE_ENV === "production";
@@ -76,7 +81,7 @@ export function middleware(request: NextRequest): NextResponse {
 
   const host = parseHost(request.headers.get("host"));
   if (!host || (isProduction && host.port !== undefined && host.port !== 443)) {
-    return securityHeaders(notFound(), csp, requestId);
+    return securityHeaders(notFound(), csp, requestId, isProduction);
   }
 
   const domain = env.APP_DOMAIN;
@@ -107,13 +112,13 @@ export function middleware(request: NextRequest): NextResponse {
   }
 
   if (!isPlatformHost && !tenantSlug) {
-    return securityHeaders(notFound(), csp, requestId);
+    return securityHeaders(notFound(), csp, requestId, isProduction);
   }
 
   const url = request.nextUrl.clone();
   const internalTenantPath = /^\/tenant(?:\/|$)/.test(url.pathname);
   if (isPlatformHost && internalTenantPath) {
-    return securityHeaders(notFound(), csp, requestId);
+    return securityHeaders(notFound(), csp, requestId, isProduction);
   }
 
   let response: NextResponse;
@@ -125,7 +130,7 @@ export function middleware(request: NextRequest): NextResponse {
     response = NextResponse.next({ request: { headers: requestHeaders } });
   }
 
-  return securityHeaders(response, csp, requestId);
+  return securityHeaders(response, csp, requestId, isProduction);
 }
 
 export const config = {
