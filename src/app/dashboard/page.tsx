@@ -1,16 +1,43 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
+import { Plus } from "lucide-react";
 
 import { currentSession } from "@/lib/tenancy";
 import { listUserWorkspaces } from "@/lib/tenant-db";
 
-export default async function DashboardIndexPage() {
+export default async function DashboardIndexPage({ searchParams }: { searchParams: Promise<{ slug?: string }> }) {
+  const params = await searchParams;
   const session = await currentSession();
   if (!session) redirect("/login");
   const workspaces = await listUserWorkspaces(session.user.id);
-  if (workspaces.length === 0) redirect("/onboarding");
   if (workspaces.length === 1) redirect(`/dashboard/${workspaces[0].slug}`);
+  if (workspaces.length > 1) redirect("/dashboard/workspaces");
 
-  return <main className="mx-auto max-w-4xl px-5 py-14 sm:px-8"><p className="text-sm font-semibold text-brand">Your workspaces</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Choose where to work</h1><div className="mt-8 grid gap-3">{workspaces.map((workspace) => <Link key={workspace.organizationId} href={`/dashboard/${workspace.slug}`} className="focus-ring flex items-center justify-between rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-lift"><div><p className="font-semibold">{workspace.slug}</p><p className="mt-1 text-sm text-muted">{workspace.role.toLowerCase()}</p></div><ArrowUpRight className="text-brand" size={19} /></Link>)}</div></main>;
+  const createHref = params.slug
+    ? `/dashboard/workspaces/new?slug=${encodeURIComponent(params.slug)}`
+    : "/dashboard/workspaces/new";
+
+  return (
+    <main className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold text-brand">Your account</p>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Welcome, {session.user.name.split(" ")[0]}.</h1>
+          <p className="mt-2 text-sm text-muted">
+            Create a workspace to set up your services, team, and bookings.
+          </p>
+        </div>
+        <Link href={createHref} className="focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-brand-strong px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand">
+          <Plus size={17} /> Create workspace
+        </Link>
+      </div>
+      <section className="mt-8 rounded-2xl border border-line bg-white p-6 sm:p-8">
+        <h2 className="font-semibold">Start with your first workspace</h2>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-muted">A workspace is your private area for managing appointments. You can create more workspaces later and switch between them from your dashboard.</p>
+        <Link href={createHref} className="focus-ring mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold hover:bg-canvas">
+          <Plus size={17} /> Set up a workspace
+        </Link>
+      </section>
+    </main>
+  );
 }

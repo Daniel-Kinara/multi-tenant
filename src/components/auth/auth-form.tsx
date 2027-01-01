@@ -15,6 +15,9 @@ export function AuthForm({ mode, initialWorkspaceSlug, socialProviders = { googl
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const isSignup = mode === "signup";
+  const dashboardUrl = initialWorkspaceSlug
+    ? `/dashboard?slug=${encodeURIComponent(initialWorkspaceSlug)}`
+    : "/dashboard";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,7 +47,7 @@ export function AuthForm({ mode, initialWorkspaceSlug, socialProviders = { googl
           name: parsed.data.name,
           email: parsed.data.email,
           password: parsed.data.password,
-          callbackURL: initialWorkspaceSlug ? `/onboarding?slug=${encodeURIComponent(initialWorkspaceSlug)}` : "/onboarding",
+          callbackURL: dashboardUrl,
         });
       } else if (!isSignup) {
         result = await authClient.signIn.email({
@@ -68,7 +71,7 @@ export function AuthForm({ mode, initialWorkspaceSlug, socialProviders = { googl
         return;
       }
       if (isSignup) {
-        router.push(initialWorkspaceSlug ? `/onboarding?slug=${encodeURIComponent(initialWorkspaceSlug)}` : "/onboarding");
+        router.push(dashboardUrl);
         return;
       }
       router.push("/dashboard");
@@ -83,7 +86,7 @@ export function AuthForm({ mode, initialWorkspaceSlug, socialProviders = { googl
     setBusy(true);
     setNotice(null);
     try {
-      const result = await authClient.signIn.social({ provider, callbackURL: isSignup ? "/onboarding" : "/dashboard" });
+      const result = await authClient.signIn.social({ provider, callbackURL: isSignup ? dashboardUrl : "/dashboard" });
       if (result.error) {
         setNotice({
           kind: "error",

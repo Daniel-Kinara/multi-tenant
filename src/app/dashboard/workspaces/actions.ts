@@ -10,16 +10,16 @@ import { withTenant } from "@/lib/tenant-db";
 import { createOrganizationSchema } from "@/lib/validation/tenant";
 import { rateLimitResponse } from "@/lib/rate-limit";
 
-export type OnboardingState = { ok: boolean; message: string };
+export type CreateWorkspaceState = { ok: boolean; message: string; workspacePath?: string };
 
-export async function createOrganizationAction(
-  _previous: OnboardingState,
+export async function createWorkspaceAction(
+  _previous: CreateWorkspaceState,
   formData: FormData,
-): Promise<OnboardingState> {
-  const session = await auth.api.getSession({ headers: await headers() });
+): Promise<CreateWorkspaceState> {
+  const headersList = await headers();
+  const session = await auth.api.getSession({ headers: headersList });
   if (!session) return { ok: false, message: "Sign in before creating a workspace." };
 
-  const headersList = await headers();
   const limited = await rateLimitResponse(
     new Request("http://localhost", { headers: new Headers(headersList) }),
     "organization-create",
@@ -48,22 +48,11 @@ export async function createOrganizationAction(
         currency: parsed.data.currency,
         cancellationPolicy: "Cancel at least 24 hours before the appointment for a deposit refund.",
       });
-      await transaction.insert(tenantRoute).values({
-        slug: parsed.data.slug,
-        organizationId,
-        status: "ACTIVE",
-      });
+      await transaction.insert(tenantRoute).values({ slug: parsed.data.slug, organizationId, status: "ACTIVE" });
       await transaction.insert(organizationMember).values({
-        id: randomUUID(),
-        organizationId,
-        userId: session.user.id,
-        role: "OWNER",
+        id: randomUUID(), organizationId, userId: session.user.id, role: "OWNER",
       });
-      await transaction.insert(userWorkspaceIndex).values({
-        userId: session.user.id,
-        organizationId,
-        role: "OWNER",
-      });
+      await transaction.insert(userWorkspaceIndex).values({ userId: session.user.id, organizationId, role: "OWNER" });
       await transaction.insert(staff).values({
         organizationId,
         userId: session.user.id,
@@ -74,12 +63,12 @@ export async function createOrganizationAction(
     }, "serializable", session.user.id);
   } catch (error) {
     if (isUniqueViolation(error)) {
-      return { ok: false, message: "That subdomain is already in use. Choose another one." };
+      return { ok: false, message: "That workspace ID is already in use. Choose another one." };
     }
     return { ok: false, message: "Workspace creation failed. Please try again." };
   }
 
-  return { ok: true, message: `Workspace created. Open ${parsed.data.slug}.${process.env.APP_DOMAIN}.` };
+  return { ok: true, message: "Workspace created.", workspacePath: `/dashboard/${parsed.data.slug}` };
 }
 
 function firstValidationMessage(error: ZodError): string {
