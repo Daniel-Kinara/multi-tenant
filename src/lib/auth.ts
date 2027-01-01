@@ -7,6 +7,7 @@ import { Resend } from "resend";
 import { account, session, user, verification } from "@/db/schema";
 import { getDatabase } from "@/lib/db";
 import { getEnv } from "@/lib/env";
+import { logger as appLogger } from "@/lib/logger";
 
 const env = getEnv();
 const baseURL = env.BETTER_AUTH_URL ?? (
@@ -38,6 +39,20 @@ export const auth = betterAuth({
   appName: "Appointment Booking",
   baseURL,
   secret: env.BETTER_AUTH_SECRET,
+  // Better Auth's default query errors may include SQL parameters. Keep useful
+  // severity and error type while never forwarding its message or raw arguments.
+  logger: {
+    level: "warn",
+    log: (level, _message, ...args) => {
+      const error = args.find((value): value is Error => value instanceof Error);
+      const fields = {
+        component: "better-auth",
+        ...(error ? { errorType: error.name } : {}),
+      };
+      if (level === "error") appLogger.error(fields, "Better Auth operation failed");
+      else if (level === "warn") appLogger.warn(fields, "Better Auth reported a warning");
+    },
+  },
   trustedOrigins,
   database: drizzleAdapter(getDatabase(), {
     provider: "pg",
@@ -45,12 +60,12 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: false,
     minPasswordLength: 12,
     maxPasswordLength: 128,
   },
   emailVerification: {
-    sendOnSignUp: true,
+    sendOnSignUp: false,
     sendVerificationEmail: async ({ user: recipient, url }) => {
       if (!env.RESEND_API_KEY || !env.EMAIL_FROM) {
         throw new Error("Email verification delivery is not configured.");

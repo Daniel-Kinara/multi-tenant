@@ -16,6 +16,8 @@ Multi-tenant appointment booking with deposit holds, provider operations, calend
 
 The migration creates `appointment_app` as `NOLOGIN NOSUPERUSER NOBYPASSRLS`, enables and forces RLS on tenant tables, and grants that role to the migration connection user. Tenant queries use `SET LOCAL ROLE appointment_app` and a transaction-local `app.current_tenant_id`.
 
+Better Auth's global `user`, `session`, `account`, and `verification` records also use forced RLS, with a server-role-only policy for `appointment_app`. These identity tables do not use a tenant context because signup and sign-in happen before a workspace is selected. Migration `0003_auth_identity_rls.sql` installs this policy and removes conflicting policies from those four tables.
+
 When runtime and migration credentials differ, grant the app role to the runtime database login as part of database provisioning:
 
 ```sql
@@ -26,7 +28,7 @@ Use a non-superuser runtime connection. A superuser or `BYPASSRLS` login bypasse
 
 ## Integrations to configure
 
-- **Auth and email:** `BETTER_AUTH_SECRET` must be a random secret with at least 32 characters. Set `BETTER_AUTH_URL`, `RESEND_API_KEY`, and `EMAIL_FROM` to enable verification, invitations, booking emails, and reminders.
+- **Auth and email:** `BETTER_AUTH_SECRET` must be a random secret with at least 32 characters. Set `BETTER_AUTH_URL`, `RESEND_API_KEY`, and `EMAIL_FROM` to enable verification, invitations, booking emails, and reminders. Email verification at signup is currently disabled; signup creates a session and continues to workspace setup without sending a confirmation email.
 - **Database and Redis:** Set `DATABASE_URL`, `UPSTASH_REDIS_REST_URL`, and `UPSTASH_REDIS_REST_TOKEN`. Booking and auth rate limits fail closed if Redis is unavailable.
 - **Proxy identity:** Configure the trusted hosting proxy to provide `x-real-ip` and prevent direct origin access. Rate limiting deliberately ignores caller-controlled `x-forwarded-for` values.
 - **Stripe deposits:** Configure `STRIPE_SECRET_KEY`, `STRIPE_PUBLISHABLE_KEY`, `STRIPE_WEBHOOK_SECRET`, and `STRIPE_PLATFORM_FEE_BPS` before accepting deposits. The fee is basis points; set `0` explicitly if the platform fee is zero. Configure `/api/webhooks/stripe` for `payment_intent.succeeded`. Workspace owners complete Stripe Express onboarding before deposits are enabled.

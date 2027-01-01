@@ -62,13 +62,13 @@ export function AuthForm({ mode, initialWorkspaceSlug, socialProviders = { googl
           text: result.error.status === 429
             ? "Too many attempts. Wait a minute, then try again."
             : isSignup
-              ? "We couldn’t create the account. Check your details or sign in if you already registered."
-              : "We couldn’t sign you in. Check your details and verify your email address.",
+              ? "We couldn’t create your account right now. Please try again shortly. Contact support if the problem continues."
+              : "We couldn’t sign you in. Check your email and password, then try again.",
         });
         return;
       }
       if (isSignup) {
-        setNotice({ kind: "success", text: "Your account is ready. Check your inbox for a verification link before signing in." });
+        router.push(initialWorkspaceSlug ? `/onboarding?slug=${encodeURIComponent(initialWorkspaceSlug)}` : "/onboarding");
         return;
       }
       router.push("/dashboard");
