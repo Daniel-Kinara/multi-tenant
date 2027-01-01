@@ -5,7 +5,7 @@ const emailSchema = z.string().trim().max(254).email().transform((email) => emai
 export const signUpInputSchema = z.object({
   name: z.string().trim().min(2).max(120),
   email: emailSchema,
-  password: z.string().min(12).max(128),
+  password: z.string().min(8).max(128),
 });
 
 export const signInInputSchema = z.object({

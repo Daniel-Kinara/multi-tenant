@@ -29,10 +29,10 @@ export async function createOrganizationAction(
   if (limited) return { ok: false, message: "Too many workspace attempts. Try again later." };
 
   const parsed = createOrganizationSchema.safeParse({
-    name: formData.get("name"),
-    slug: formData.get("slug"),
-    defaultTimezone: formData.get("defaultTimezone"),
-    currency: formData.get("currency"),
+    name: formText(formData, "name"),
+    slug: formText(formData, "slug"),
+    defaultTimezone: formText(formData, "defaultTimezone"),
+    currency: formText(formData, "currency"),
   });
   if (!parsed.success) return { ok: false, message: firstValidationMessage(parsed.error) };
 
@@ -84,6 +84,11 @@ export async function createOrganizationAction(
 
 function firstValidationMessage(error: ZodError): string {
   return error.issues[0]?.message ?? "Check the workspace details and try again.";
+}
+
+function formText(formData: FormData, key: string): string {
+  const value = formData.get(key);
+  return typeof value === "string" ? value : "";
 }
 
 function isUniqueViolation(error: unknown): boolean {

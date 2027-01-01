@@ -15,10 +15,11 @@ test("signup trims the name and canonicalizes the email", () => {
   assert.equal(result.email, "amina@example.com");
 });
 
-test("signup rejects blank names, malformed email, and short passwords", () => {
+test("signup rejects blank names, malformed email, and passwords shorter than eight characters", () => {
   assert.equal(signUpInputSchema.safeParse({ name: "  ", email: "user@example.com", password: "long-enough-12" }).success, false);
   assert.equal(signUpInputSchema.safeParse({ name: "Amina", email: "not-an-email", password: "long-enough-12" }).success, false);
-  assert.equal(signUpInputSchema.safeParse({ name: "Amina", email: "user@example.com", password: "short" }).success, false);
+  assert.equal(signUpInputSchema.safeParse({ name: "Amina", email: "user@example.com", password: "1234567" }).success, false);
+  assert.equal(signUpInputSchema.safeParse({ name: "Amina", email: "user@example.com", password: "12345678" }).success, true);
 });
 
 test("sign in accepts valid existing passwords without applying the signup minimum", () => {

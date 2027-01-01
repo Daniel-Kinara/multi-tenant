@@ -16,6 +16,7 @@ import {
 import { generateSlots } from "@/lib/availability/engine";
 import { rateLimitResponse } from "@/lib/rate-limit";
 import { resolveActiveTenant, withTenant } from "@/lib/tenant-db";
+import { isSupportedTimeZone, KENYA_TIME_ZONE } from "@/lib/timezone";
 import { tenantSlugSchema } from "@/lib/validation/tenant";
 
 export const runtime = "nodejs";
@@ -43,11 +44,9 @@ export async function GET(request: NextRequest, context: RouteContext): Promise<
   const organizationId = await resolveActiveTenant(slugResult.data);
   if (!organizationId) return NextResponse.json({ error: "Workspace not found." }, { status: 404 });
 
-  const customerTimezone = parsed.data.timezone ?? "UTC";
-  try {
-    Temporal.Now.zonedDateTimeISO(customerTimezone);
-  } catch {
-    return NextResponse.json({ error: "Invalid IANA timezone." }, { status: 400 });
+  const customerTimezone = parsed.data.timezone ?? KENYA_TIME_ZONE;
+  if (!isSupportedTimeZone(customerTimezone)) {
+    return NextResponse.json({ error: "Kenyan bookings use the Africa/Nairobi timezone." }, { status: 400 });
   }
 
   const today = Temporal.Now.zonedDateTimeISO(customerTimezone).toPlainDate();

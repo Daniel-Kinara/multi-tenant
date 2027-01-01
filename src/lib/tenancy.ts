@@ -4,6 +4,7 @@ import { eq } from "drizzle-orm";
 import { auth } from "@/lib/auth";
 import { organizationMember } from "@/db/schema";
 import { listUserWorkspaces, resolveActiveTenant, withTenant } from "@/lib/tenant-db";
+import { isSupportedTimeZone, KENYA_TIME_ZONE } from "@/lib/timezone";
 import { tenantSlugSchema } from "@/lib/validation/tenant";
 import type { OrganizationRole } from "@/db/schema";
 
@@ -50,10 +51,6 @@ export async function requireTenantMember(
 }
 
 export function assertTimezone(value: string): string {
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: value }).format(new Date(0));
-    return value;
-  } catch {
-    throw new Error("Invalid IANA timezone.");
-  }
+  if (!isSupportedTimeZone(value)) throw new Error("Kenya uses the Africa/Nairobi timezone.");
+  return KENYA_TIME_ZONE;
 }

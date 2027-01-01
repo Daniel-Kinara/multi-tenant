@@ -21,6 +21,7 @@ import { getStripe } from "@/lib/payments";
 import { enqueueTenantEvent } from "@/lib/outbox";
 import { rateLimitResponse } from "@/lib/rate-limit";
 import { resolveActiveTenant, withTenant } from "@/lib/tenant-db";
+import { KENYA_TIME_ZONE } from "@/lib/timezone";
 import { tenantSlugSchema } from "@/lib/validation/tenant";
 
 export const runtime = "nodejs";
@@ -30,7 +31,7 @@ const requestSchema = z.object({
   serviceSlug: z.string().trim().min(1).max(80).regex(/^[a-z0-9-]+$/),
   staffId: z.string().uuid(),
   startsAt: z.string().datetime({ offset: true }),
-  customerTimezone: z.string().trim().min(1).max(64),
+  customerTimezone: z.literal(KENYA_TIME_ZONE),
   name: z.string().trim().min(1).max(160),
   email: z.string().trim().email().max(254),
   phoneE164: z.string().trim().regex(/^\+[1-9][0-9]{7,14}$/).optional().or(z.literal("")),
@@ -58,10 +59,6 @@ type CreatedBooking = {
   holdExpiresAt: Date;
   paymentIntentId: string | null;
 };
-
-function validTimezone(timezone: string): boolean {
-  try { Temporal.Now.zonedDateTimeISO(timezone); return true; } catch { return false; }
-}
 
 function accessTokenFor(organizationId: string, idempotencyKey: string): string {
   return createHmac("sha256", getEnv().BETTER_AUTH_SECRET)
@@ -120,8 +117,6 @@ export async function POST(request: NextRequest, context: RouteContext): Promise
   const parsed = requestSchema.safeParse(requestBody);
   if (!parsed.success) return NextResponse.json({ error: "Please check the booking details and try again." }, { status: 400 });
   if (request.headers.get("idempotency-key") !== parsed.data.idempotencyKey) return NextResponse.json({ error: "The idempotency key is required and must match the request body." }, { status: 400 });
-  if (!validTimezone(parsed.data.customerTimezone)) return NextResponse.json({ error: "Invalid IANA timezone." }, { status: 400 });
-
   const slug = tenantSlugSchema.safeParse((await context.params).tenantSlug);
   if (!slug.success) return NextResponse.json({ error: "Workspace not found." }, { status: 404 });
   const organizationId = await resolveActiveTenant(slug.data);

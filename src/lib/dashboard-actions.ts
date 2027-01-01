@@ -11,6 +11,7 @@ import { Temporal } from "@js-temporal/polyfill";
 import { availabilityOverride, availabilityRule, booking, calendarBusyInterval, invitation, organization, organizationMember, service, staff, staffService, tenantRoute, userWorkspaceIndex } from "@/db/schema";
 import { getEnv } from "@/lib/env";
 import { getStripe } from "@/lib/payments";
+import { KENYA_TIME_ZONE } from "@/lib/timezone";
 import { recordRefund } from "@/lib/payment-ledger";
 import { enqueueTenantEvent } from "@/lib/outbox";
 import { getRedis } from "@/lib/redis";
@@ -265,9 +266,9 @@ export async function createWalkInBookingAction(form: FormData): Promise<void> {
 
 export async function updateWorkspaceAction(form: FormData): Promise<void> {
   const tenantSlug = text(form, "tenantSlug");
-  const parsed = z.object({ name: z.string().trim().min(2).max(160), slug: z.string().trim().min(1).max(63).regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/), timezone: z.string().trim().min(1).max(64), cancellationPolicy: z.string().trim().max(2000) })
+  const parsed = z.object({ name: z.string().trim().min(2).max(160), slug: z.string().trim().min(1).max(63).regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/), timezone: z.literal(KENYA_TIME_ZONE), cancellationPolicy: z.string().trim().max(2000) })
     .safeParse({ name: text(form, "name"), slug: text(form, "slug"), timezone: text(form, "timezone"), cancellationPolicy: text(form, "cancellationPolicy") });
-  if (!parsed.success || !validTimezone(parsed.data.timezone)) fail("Check the workspace settings.");
+  if (!parsed.success) fail("Check the workspace settings.");
   let access;
   try { access = await requireTenantMember(tenantSlug, ["OWNER", "ADMIN"]); } catch { fail("You do not have permission to manage settings."); }
   try {
@@ -279,8 +280,6 @@ export async function updateWorkspaceAction(form: FormData): Promise<void> {
   revalidatePath(`/dashboard/${tenantSlug}/settings`);
   redirect(`/dashboard/${parsed.data.slug}/settings?saved=1`);
 }
-
-function validTimezone(value: string): boolean { try { new Intl.DateTimeFormat("en", { timeZone: value }).format(); return true; } catch { return false; } }
 
 export async function createInvitationAction(form: FormData): Promise<void> {
   const tenantSlug = text(form, "tenantSlug");

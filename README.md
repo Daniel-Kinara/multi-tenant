@@ -18,6 +18,8 @@ The migration creates `appointment_app` as `NOLOGIN NOSUPERUSER NOBYPASSRLS`, en
 
 Better Auth's global `user`, `session`, `account`, and `verification` records also use forced RLS, with a server-role-only policy for `appointment_app`. These identity tables do not use a tenant context because signup and sign-in happen before a workspace is selected. Migration `0003_auth_identity_rls.sql` installs this policy and removes conflicting policies from those four tables.
 
+Workspace and booking times use Kenya's `Africa/Nairobi` timezone across all counties. Migration `0004_kenya_timezone.sql` updates existing timezone metadata to match; appointment instants remain stored in UTC.
+
 When runtime and migration credentials differ, grant the app role to the runtime database login as part of database provisioning:
 
 ```sql
@@ -59,7 +61,7 @@ The GitHub Actions workflow runs typecheck, lint, and build on pushes and pull r
 - The pricing page reads monthly amounts from environment variables, but recurring Stripe subscription checkout, subscription webhooks, and plan enforcement are not implemented. Booking deposits use Stripe Connect PaymentIntents.
 - Tenant subdomains are supported. Custom-domain DNS verification and provider-side domain provisioning are not implemented; production custom domains also require certificate provisioning from the hosting platform.
 - Google and Microsoft calendar OAuth, busy-time polling, and booking event writes are implemented. Zoom/Google Meet link creation and a calendar disconnect/revocation UI are not implemented.
-- Password login and optional Google/Microsoft sign-in are implemented. MFA and passkey enrollment are not configured.
+- Password login with an 8-character minimum and optional Google/Microsoft sign-in are implemented. MFA and passkey enrollment are not configured.
 - Privacy, terms, and DPA pages are clearly marked as drafts. Set the legal entity, jurisdiction, contact addresses, and final retention/deletion commitments, then have counsel review them before accepting real customers.
 - Stripe, email, SMS, Redis, and Inngest features require valid provider credentials and webhook registrations. CI runs typecheck, lint, and build; it does not provision those services or exercise live payment providers.
 
