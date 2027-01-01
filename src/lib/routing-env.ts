@@ -19,7 +19,8 @@ const routingEnvSchema = z
     APP_DOMAIN: hostnameSchema,
   })
   .superRefine((value, context) => {
-    if (value.NODE_ENV === "production" && value.APP_DOMAIN === "localhost") {
+    const isProductionBuild = process.env.NEXT_PHASE === "phase-production-build";
+    if (value.NODE_ENV === "production" && !isProductionBuild && value.APP_DOMAIN === "localhost") {
       context.addIssue({
         code: "custom",
         path: ["APP_DOMAIN"],

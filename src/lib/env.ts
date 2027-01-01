@@ -62,14 +62,20 @@ export const envSchema = z
       .default("info"),
   })
   .superRefine((value, context) => {
-    if (value.NODE_ENV === "production" && value.APP_DOMAIN === "localhost") {
+    // Next sets NODE_ENV=production while compiling `next build`. Treat that
+    // phase as a build, not a live production server, so local .env.local values
+    // can be used for build checks without weakening production runtime rules.
+    const isProductionBuild = process.env.NEXT_PHASE === "phase-production-build";
+    const isProductionRuntime = value.NODE_ENV === "production" && !isProductionBuild;
+
+    if (isProductionRuntime && value.APP_DOMAIN === "localhost") {
       context.addIssue({
         code: "custom",
         path: ["APP_DOMAIN"],
         message: "must be a public DNS hostname in production",
       });
     }
-    if (value.NODE_ENV === "production" && value.BETTER_AUTH_URL) {
+    if (isProductionRuntime && value.BETTER_AUTH_URL) {
       if (new URL(value.BETTER_AUTH_URL).protocol !== "https:") {
         context.addIssue({
           code: "custom",
@@ -78,28 +84,30 @@ export const envSchema = z
         });
       }
     }
-    if (Boolean(value.GOOGLE_CLIENT_ID) !== Boolean(value.GOOGLE_CLIENT_SECRET)) {
+    // Optional integrations stay disabled until complete in development. The
+    // integration handlers already require every credential before use.
+    if (isProductionRuntime && Boolean(value.GOOGLE_CLIENT_ID) !== Boolean(value.GOOGLE_CLIENT_SECRET)) {
       context.addIssue({
         code: "custom",
         path: ["GOOGLE_CLIENT_SECRET"],
         message: "must be set together with GOOGLE_CLIENT_ID",
       });
     }
-    if (Boolean(value.MICROSOFT_CLIENT_ID) !== Boolean(value.MICROSOFT_CLIENT_SECRET)) {
+    if (isProductionRuntime && Boolean(value.MICROSOFT_CLIENT_ID) !== Boolean(value.MICROSOFT_CLIENT_SECRET)) {
       context.addIssue({
         code: "custom",
         path: ["MICROSOFT_CLIENT_SECRET"],
         message: "must be set together with MICROSOFT_CLIENT_ID",
       });
     }
-    if (Boolean(value.GOOGLE_CALENDAR_CLIENT_ID) !== Boolean(value.GOOGLE_CALENDAR_CLIENT_SECRET)) {
+    if (isProductionRuntime && Boolean(value.GOOGLE_CALENDAR_CLIENT_ID) !== Boolean(value.GOOGLE_CALENDAR_CLIENT_SECRET)) {
       context.addIssue({ code: "custom", path: ["GOOGLE_CALENDAR_CLIENT_SECRET"], message: "must be set with GOOGLE_CALENDAR_CLIENT_ID" });
     }
-    if (Boolean(value.MICROSOFT_CALENDAR_CLIENT_ID) !== Boolean(value.MICROSOFT_CALENDAR_CLIENT_SECRET)) {
+    if (isProductionRuntime && Boolean(value.MICROSOFT_CALENDAR_CLIENT_ID) !== Boolean(value.MICROSOFT_CALENDAR_CLIENT_SECRET)) {
       context.addIssue({ code: "custom", path: ["MICROSOFT_CALENDAR_CLIENT_SECRET"], message: "must be set with MICROSOFT_CALENDAR_CLIENT_ID" });
     }
     const twilioFields = [value.TWILIO_ACCOUNT_SID, value.TWILIO_AUTH_TOKEN, value.TWILIO_FROM_NUMBER];
-    if (twilioFields.some(Boolean) && !twilioFields.every(Boolean)) {
+    if (isProductionRuntime && twilioFields.some(Boolean) && !twilioFields.every(Boolean)) {
       context.addIssue({ code: "custom", path: ["TWILIO_ACCOUNT_SID"], message: "all Twilio credentials must be set together" });
     }
   });
