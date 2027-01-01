@@ -18,7 +18,7 @@ export default async function DashboardIndexPage({ searchParams }: { searchParam
     : "/dashboard/workspaces/new";
 
   return (
-    <main className="mx-auto max-w-4xl px-5 py-14 sm:px-8">
+    <main className="dashboard-page-enter mx-auto max-w-4xl px-5 py-14 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-sm font-semibold text-brand">Your account</p>

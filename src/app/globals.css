@@ -4,19 +4,23 @@
 
 :root {
   color-scheme: light;
-  --canvas: 156 32% 97%;
-  --ink: 169 40% 12%;
-  --muted: 165 10% 42%;
-  --line: 164 17% 85%;
-  --brand: 171 78% 34%;
-  --brand-strong: 174 76% 24%;
-  --glow: 167 94% 70%;
+  --canvas: 160 24% 97%;
+  --ink: 170 36% 11%;
+  --muted: 166 10% 42%;
+  --line: 165 15% 86%;
+  --brand: 173 66% 36%;
+  --brand-strong: 174 72% 25%;
+  --brand-soft: 166 58% 95%;
+  --glow: 166 82% 68%;
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: auto; }
 body { margin: 0; background: hsl(var(--canvas)); color: hsl(var(--ink)); }
 ::selection { background: hsl(var(--brand) / .2); }
+a, button { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled) { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
 
 .hero-grid {
   background-image: radial-gradient(hsl(164 26% 74% / .24) 1px, transparent 1px);
@@ -25,6 +29,21 @@ body { margin: 0; background: hsl(var(--canvas)); color: hsl(var(--ink)); }
 }
 
 .focus-ring:focus-visible { outline: 3px solid hsl(var(--glow)); outline-offset: 3px; }
+.focus-ring { transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 180ms ease, transform 140ms ease, opacity 140ms ease; }
+
+.dashboard-nav-scroll { scrollbar-width: none; overscroll-behavior-x: contain; }
+.dashboard-nav-scroll::-webkit-scrollbar { display: none; }
+
+.dashboard-page-enter { animation: dashboard-enter 180ms cubic-bezier(.2, .75, .25, 1) both; }
+@keyframes dashboard-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dashboard-interactive {
+  transition: color 140ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 180ms ease, transform 140ms ease;
+}
+.dashboard-interactive:active:not(:disabled) { transform: scale(.985); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

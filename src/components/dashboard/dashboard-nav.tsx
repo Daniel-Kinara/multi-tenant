@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Activity, CalendarDays, CreditCard, Puzzle, Settings2, Users, Wrench, Clock3 } from "lucide-react";
 
 const entries = [
@@ -14,9 +17,26 @@ const entries = [
 ];
 
 export function DashboardNav({ slug, className = "" }: { slug: string; className?: string }) {
+  const pathname = usePathname();
+  const basePath = `/dashboard/${slug}`;
+
   return (
     <nav aria-label="Workspace navigation" className={className}>
-      {entries.map(({ path, label, icon: Icon }) => <Link key={path} href={`/dashboard/${slug}${path}`} className="focus-ring flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-muted transition hover:bg-emerald-50 hover:text-brand-strong"><Icon size={17} />{label}</Link>)}
+      {entries.map(({ path, label, icon: Icon }) => {
+        const href = `${basePath}${path}`;
+        const active = path === "" ? pathname === basePath : pathname === href || pathname.startsWith(`${href}/`);
+        return (
+          <Link
+            key={path}
+            href={href}
+            aria-current={active ? "page" : undefined}
+            className={`focus-ring dashboard-interactive flex min-h-10 shrink-0 items-center gap-2.5 rounded-xl border-l-2 px-3 py-2 text-sm ${active ? "border-brand bg-brand-soft font-semibold text-brand-strong" : "border-transparent text-muted hover:bg-canvas hover:text-ink"}`}
+          >
+            <Icon aria-hidden="true" size={17} className={active ? "text-brand" : ""} />
+            <span>{label}</span>
+          </Link>
+        );
+      })}
     </nav>
   );
 }

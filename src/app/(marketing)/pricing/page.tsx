@@ -19,7 +19,7 @@ export default function PricingPage() {
       <div className="mx-auto max-w-3xl text-center"><p className="text-sm font-semibold uppercase tracking-[.16em] text-brand">Pricing</p><h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-5xl">A plan for the way your team works.</h1><p className="mt-5 text-lg leading-8 text-muted">Start small, add staff when you need them, and keep payment costs clear before you connect Stripe.</p></div>
       <div className="mt-12 grid gap-5 lg:grid-cols-3">
         {plans.map((plan) => <article key={plan.name} className={`rounded-3xl border p-7 ${plan.featured ? "border-brand bg-brand-strong text-white shadow-lift" : "border-line bg-white"}`}>
-          {plan.featured && <p className="mb-4 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-emerald-100">Most popular</p>}
+          {plan.featured && <p className="mb-4 inline-flex rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-brand-soft">Most popular</p>}
           <h2 className="text-xl font-semibold">{plan.name}</h2><p className={`mt-2 min-h-12 text-sm ${plan.featured ? "text-white/65" : "text-muted"}`}>{plan.description}</p>
           <p className="mt-6 text-2xl font-semibold tracking-tight">{plan.price}</p>
           <ul className="mt-7 space-y-3">{plan.features.map((feature) => <li key={feature} className="flex gap-3 text-sm"><Check className={plan.featured ? "text-glow" : "text-brand"} size={17} /><span>{feature}</span></li>)}</ul>

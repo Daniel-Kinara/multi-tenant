@@ -13,7 +13,7 @@ export default async function CreateWorkspacePage({ searchParams }: { searchPara
   const params = await searchParams;
 
   return (
-    <main className="min-h-screen bg-canvas px-5 py-8 sm:px-8 sm:py-12">
+    <main className="dashboard-page-enter min-h-screen bg-canvas px-5 py-8 sm:px-8 sm:py-12">
       <div className="mx-auto w-full max-w-2xl">
         <Link href="/dashboard" className="focus-ring inline-flex min-h-10 items-center rounded-lg px-2 text-sm font-medium text-muted hover:text-ink">← Back to dashboard</Link>
         <section className="mt-4 rounded-3xl border border-line bg-white p-6 shadow-lift sm:p-9">
