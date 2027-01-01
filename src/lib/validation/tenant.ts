@@ -15,7 +15,7 @@ export const createOrganizationSchema = z.object({
   name: z.string().trim().min(2).max(160),
   slug: tenantSlugSchema,
   defaultTimezone: z.string().trim().min(1).max(64),
-  currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/),
+  currency: z.literal("KES"),
 }).superRefine((value, context) => {
   try {
     new Intl.DateTimeFormat("en-US", { timeZone: value.defaultTimezone }).format(new Date(0));

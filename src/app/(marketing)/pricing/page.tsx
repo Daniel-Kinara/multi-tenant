@@ -5,7 +5,7 @@ import { getEnv } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Pricing" };
 
-function formatMonthly(minor: number | undefined): string { return minor === undefined ? "Configure before launch" : `${new Intl.NumberFormat("en", { style: "currency", currency: "USD" }).format(minor / 100)} / month`; }
+function formatMonthly(minor: number | undefined): string { return minor === undefined ? "Configure before launch" : `${new Intl.NumberFormat("en-KE", { style: "currency", currency: "KES" }).format(minor / 100)} / month`; }
 
 export default function PricingPage() {
   const env = getEnv();

@@ -104,7 +104,7 @@ export const organization = pgTable("organization", {
   metadata: text("metadata"),
   status: organizationStatus("status").default("ACTIVE").notNull(),
   defaultTimezone: varchar("default_timezone", { length: 64 }).notNull(),
-  currency: varchar("currency", { length: 3 }).default("USD").notNull(),
+  currency: varchar("currency", { length: 3 }).default("KES").notNull(),
   cancellationPolicy: text("cancellation_policy").notNull().default(""),
   stripeAccountId: text("stripe_account_id"),
   stripeChargesEnabled: boolean("stripe_charges_enabled").default(false).notNull(),

@@ -28,8 +28,8 @@ async function main(): Promise<void> {
         name: "Demo Studio",
         slug,
         status: "ACTIVE",
-        defaultTimezone: "America/New_York",
-        currency: "USD",
+        defaultTimezone: "Africa/Nairobi",
+        currency: "KES",
         cancellationPolicy: "Cancel at least 24 hours before the appointment for a deposit refund.",
       });
       await transaction.insert(tenantRoute).values({
@@ -51,7 +51,7 @@ async function main(): Promise<void> {
         id: staffId,
         organizationId,
         displayName: "Alex Morgan",
-        timezone: "America/New_York",
+        timezone: "Africa/Nairobi",
         active: true,
       });
     }
@@ -73,8 +73,8 @@ async function main(): Promise<void> {
         durationMinutes: 45,
         bufferBeforeMinutes: 0,
         bufferAfterMinutes: 15,
-        priceMinor: 7500,
-        currency: "USD",
+        priceMinor: 750_000,
+        currency: "KES",
         depositType: "PERCENTAGE",
         depositValue: 2500,
         cancellationNoticeHours: 24,

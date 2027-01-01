@@ -6,7 +6,7 @@ Multi-tenant appointment booking with deposit holds, provider operations, calend
 
 1. Use Node.js 22.11 or newer and npm 10.9 or newer.
 2. Copy `.env.example` to `.env.local` and fill in the database, Redis, and auth values.
-3. Install packages with `npm install --include=dev`.
+3. Install packages with `npm ci --include=dev` for a lockfile-exact install.
 4. Apply SQL migrations with `npm run db:migrate`.
 5. Start the app with `npm run dev`.
 
@@ -50,7 +50,7 @@ npm run db:migrate   Apply versioned SQL migrations
 npm run db:seed      Add demo data in non-production environments
 ```
 
-The GitHub Actions workflow runs typecheck, lint, and build on pushes and pull requests. It uses `npm install --include=dev` because this repository does not contain a generated lockfile yet.
+The GitHub Actions workflow runs typecheck, lint, and build on pushes and pull requests. It uses `npm ci --include=dev` to install from the committed lockfile.
 
 ## Launch requirements and current boundaries
 
