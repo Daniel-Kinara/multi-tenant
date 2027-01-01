@@ -1,6 +1,7 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
+import { after } from "next/server";
 import { Resend } from "resend";
 
 import { account, session, user, verification } from "@/db/schema";
@@ -67,6 +68,11 @@ export const auth = betterAuth({
   socialProviders,
   advanced: {
     useSecureCookies: env.NODE_ENV === "production",
+    // Keep signup responsive while Next.js safely finishes the verification email
+    // after sending the HTTP response. Errors remain logged by Better Auth.
+    backgroundTasks: {
+      handler: (promise) => after(() => promise),
+    },
   },
   session: {
     expiresIn: 60 * 60 * 12,
